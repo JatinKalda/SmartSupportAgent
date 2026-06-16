@@ -52,17 +52,23 @@ smartsupport/
 ## 🛠️ Quick Start
 
 ### Prerequisites
-- Docker & Docker Compose
-- Git
-- Or: Node.js 18+, Java 17, MySQL 8.0
+- Docker & Docker Compose (for deployment)
+- Or: Node.js 18+, Java 21, MySQL 8.0 (for local development)
 
-### Option 1: Docker Deployment (Recommended)
+### Option 1: Docker Deployment (Recommended) ⭐
 
 ```bash
 # Clone and navigate to project
+git clone https://github.com/JatinKalda/smartsupport.git
 cd smartsupport
 
-# Start all services
+# Copy environment example
+cp .env.example .env
+
+# Edit .env and add your Gemini API key
+# GEMINI_API_KEY=your_key_here
+
+# Start all services (Frontend + Backend + MySQL)
 docker compose up --build
 
 # Services will be available at:
@@ -71,22 +77,49 @@ docker compose up --build
 # MySQL: localhost:3306
 ```
 
-### Option 2: Local Development
+### Option 2: Railway Cloud Deployment (Live Link) 🚀
+
+1. **Push to GitHub** (already done!)
+   ```bash
+   git push origin main
+   ```
+
+2. **Go to Railway.app**
+   - Sign up with GitHub: https://railway.app
+   - Click "New Project" → "Deploy from GitHub repo"
+   - Select `JatinKalda/smartsupport`
+
+3. **Add Environment Variables**
+   - Go to Variables
+   - Add:
+     ```
+     GEMINI_API_KEY=your_key_here
+     MYSQL_USERNAME=appuser
+     MYSQL_PASSWORD=your_secure_password
+     ```
+
+4. **Deploy**
+   - Railway auto-deploys!
+   - Get your live link: `https://smartsupport-xxx.up.railway.app`
+
+### Option 3: Local Development
 
 **Backend Setup:**
 ```bash
 cd smartsupport
 
-# Build backend
-mvn clean package
+# Copy environment example
+cp .env.example .env
 
-# Start MySQL (ensure running)
-# Update src/main/resources/application.properties
+# Build backend
+./mvnw clean package
+
+# Start MySQL (ensure running on port 3306)
 
 java -jar target/smartsupport-0.0.1-SNAPSHOT.jar
 ```
 
-**Frontend Setup:**
+**Frontend Setup (in another terminal):**
 ```bash
 cd smartsupport/frontend
 
