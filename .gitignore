@@ -32,6 +32,12 @@ build/
 ### VS Code ###
 .vscode/
 
-
 node_modules/
 .env
+.env.local
+.env.*.local
+
+# Build logs
+mvn-*.txt
+mvnw-build.log
+wrapper-output.txt
