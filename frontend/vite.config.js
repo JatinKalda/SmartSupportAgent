@@ -1,38 +1,29 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
-// https://vitejs.dev/config/
 export default defineConfig({
   plugins: [react()],
-
-  // Development server configuration
+  base: '/',
   server: {
     port: 5173,
-    strictPort: false,
+    host: true,
     proxy: {
-      '/api': {
-        target: process.env.VITE_API_BASE_URL || 'http://localhost:8080',
-        changeOrigin: true,
-        rewrite: (path) => path,
-      },
+      '/api': { target: 'http://localhost:8080', changeOrigin: true },
     },
   },
-
   build: {
-    sourcemap: false,
-    minify: 'terser',
+    minify: 'esbuild',
     rollupOptions: {
       output: {
         manualChunks: {
-          'vendor': ['react', 'react-dom', 'react-router-dom'],
-          'ui': ['lucide-react', 'react-hot-toast'],
+          vendor: ['react', 'react-dom', 'react-router-dom'],
+          ui: ['lucide-react', 'react-hot-toast'],
+          http: ['axios'],
         },
       },
     },
   },
-
-  // Optimize dependencies
   optimizeDeps: {
-    include: ['react', 'react-dom', 'react-router-dom', 'axios', 'lucide-react', 'react-hot-toast'],
+    include: ['react', 'react-dom', 'react-router-dom', 'axios', 'react-hot-toast', 'lucide-react'],
   },
 })

@@ -1,329 +1,127 @@
-import { useState } from 'react';
-import {
-  User,
-  Bell,
-  Shield,
-  Palette,
-  Database,
-  Bot,
-  Save,
-  RefreshCw
-} from 'lucide-react';
+import React, { useState } from 'react';
+import { Settings as SettingsIcon, Database, Cpu, ShieldCheck, ToggleLeft, ToggleRight, Sparkles } from 'lucide-react';
 import toast from 'react-hot-toast';
 
-const Settings = () => {
-  const [settings, setSettings] = useState({
-    profile: {
-      name: 'Support Admin',
-      email: 'admin@smartsupport.ai',
-      role: 'Administrator',
-    },
-    notifications: {
-      emailNotifications: true,
-      pushNotifications: true,
-      ticketUpdates: true,
-      systemAlerts: false,
-    },
-    ai: {
-      autoCategorization: true,
-      autoPriority: true,
-      smartResponses: true,
-      sentimentAnalysis: false,
-    },
-    appearance: {
-      theme: 'light',
-      language: 'en',
-      timezone: 'UTC',
-    },
-  });
+export default function Settings() {
+  const [model, setModel] = useState('gemini-2.0-flash');
+  const [dbSSL, setDbSSL] = useState(true);
+  const [demoMode, setDemoMode] = useState(false);
 
-  const [saving, setSaving] = useState(false);
-
-  const handleSettingChange = (category, key, value) => {
-    setSettings(prev => ({
-      ...prev,
-      [category]: {
-        ...prev[category],
-        [key]: value,
-      },
-    }));
-  };
-
-  const handleSave = async () => {
-    setSaving(true);
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    toast.success('Settings saved successfully!');
-    setSaving(false);
-  };
-
-  const handleReset = () => {
-    // Reset to defaults
-    setSettings({
-      profile: {
-        name: 'Support Admin',
-        email: 'admin@smartsupport.ai',
-        role: 'Administrator',
-      },
-      notifications: {
-        emailNotifications: true,
-        pushNotifications: true,
-        ticketUpdates: true,
-        systemAlerts: false,
-      },
-      ai: {
-        autoCategorization: true,
-        autoPriority: true,
-        smartResponses: true,
-        sentimentAnalysis: false,
-      },
-      appearance: {
-        theme: 'light',
-        language: 'en',
-        timezone: 'UTC',
-      },
-    });
-    toast.success('Settings reset to defaults');
+  const handleSave = () => {
+    toast.success('System configuration parameters saved.');
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8">
+    <div className="max-w-3xl mx-auto space-y-8 animate-fade-in">
       {/* Header */}
       <div>
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">Settings</h1>
-        <p className="text-gray-600">
-          Manage your account settings, preferences, and system configuration.
+        <div className="flex items-center gap-2 mb-1.5">
+          <span className="w-1.5 h-1.5 rounded-full bg-primary-400"></span>
+          <span className="text-[10px] font-bold text-primary-400 uppercase tracking-widest">Configuration Console</span>
+        </div>
+        <h1 className="text-2.5xl font-black text-slate-100 tracking-tight">System Settings</h1>
+        <p className="text-slate-400 text-xs mt-1">
+          Adjust model parameters, connection pool sizes, database targets, and operator session expirations.
         </p>
       </div>
 
-      {/* Profile Settings */}
-      <div className="card p-6">
-        <div className="flex items-center space-x-3 mb-6">
-          <User className="w-6 h-6 text-primary-600" />
-          <h2 className="text-xl font-semibold text-gray-900">Profile Settings</h2>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Full Name
-            </label>
-            <input
-              type="text"
-              value={settings.profile.name}
-              onChange={(e) => handleSettingChange('profile', 'name', e.target.value)}
-              className="input-field"
-            />
+      <div className="space-y-6">
+        {/* LLM Engine Config */}
+        <div className="card space-y-5">
+          <div className="flex items-center gap-2.5 border-b border-slate-900/60 pb-3.5">
+            <Cpu className="w-5 h-5 text-primary-400" />
+            <h3 className="text-sm font-black text-slate-200 uppercase tracking-wider">AI LLM Model Settings</h3>
           </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Email Address
-            </label>
-            <input
-              type="email"
-              value={settings.profile.email}
-              onChange={(e) => handleSettingChange('profile', 'email', e.target.value)}
-              className="input-field"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Role
-            </label>
-            <select
-              value={settings.profile.role}
-              onChange={(e) => handleSettingChange('profile', 'role', e.target.value)}
-              className="input-field"
-            >
-              <option value="Administrator">Administrator</option>
-              <option value="Support Agent">Support Agent</option>
-              <option value="Manager">Manager</option>
-            </select>
-          </div>
-        </div>
-      </div>
-
-      {/* Notification Settings */}
-      <div className="card p-6">
-        <div className="flex items-center space-x-3 mb-6">
-          <Bell className="w-6 h-6 text-primary-600" />
-          <h2 className="text-xl font-semibold text-gray-900">Notification Preferences</h2>
-        </div>
-
-        <div className="space-y-4">
-          {Object.entries(settings.notifications).map(([key, value]) => (
-            <div key={key} className="flex items-center justify-between">
-              <div>
-                <label className="text-sm font-medium text-gray-700 capitalize">
-                  {key.replace(/([A-Z])/g, ' $1').toLowerCase()}
-                </label>
-                <p className="text-sm text-gray-500">
-                  {key === 'emailNotifications' && 'Receive email notifications for important updates'}
-                  {key === 'pushNotifications' && 'Get push notifications in your browser'}
-                  {key === 'ticketUpdates' && 'Notifications when tickets are updated'}
-                  {key === 'systemAlerts' && 'System maintenance and security alerts'}
-                </p>
-              </div>
-              <label className="relative inline-flex items-center cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={value}
-                  onChange={(e) => handleSettingChange('notifications', key, e.target.checked)}
-                  className="sr-only peer"
-                />
-                <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-600"></div>
-              </label>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-[10px] font-bold text-slate-400 uppercase mb-2">Model Version</label>
+              <select
+                value={model}
+                onChange={(e) => setModel(e.target.value)}
+                className="w-full px-4 py-3 bg-slate-950/60 border border-slate-800 rounded-2xl text-xs font-bold uppercase tracking-wider text-slate-350 focus:outline-none focus:border-primary-500/60"
+              >
+                <option value="gemini-2.0-flash">gemini-2.0-flash (Active)</option>
+                <option value="gemini-1.5-pro">gemini-1.5-pro</option>
+                <option value="gemini-1.0-pro">gemini-1.0-pro</option>
+              </select>
             </div>
-          ))}
-        </div>
-      </div>
-
-      {/* AI Settings */}
-      <div className="card p-6">
-        <div className="flex items-center space-x-3 mb-6">
-          <Bot className="w-6 h-6 text-primary-600" />
-          <h2 className="text-xl font-semibold text-gray-900">AI Configuration</h2>
-        </div>
-
-        <div className="space-y-4">
-          {Object.entries(settings.ai).map(([key, value]) => (
-            <div key={key} className="flex items-center justify-between">
-              <div>
-                <label className="text-sm font-medium text-gray-700 capitalize">
-                  {key.replace(/([A-Z])/g, ' $1').toLowerCase()}
-                </label>
-                <p className="text-sm text-gray-500">
-                  {key === 'autoCategorization' && 'Automatically categorize tickets based on content'}
-                  {key === 'autoPriority' && 'AI determines ticket priority levels'}
-                  {key === 'smartResponses' && 'Generate AI-powered response suggestions'}
-                  {key === 'sentimentAnalysis' && 'Analyze customer sentiment in tickets'}
-                </p>
-              </div>
-              <label className="relative inline-flex items-center cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={value}
-                  onChange={(e) => handleSettingChange('ai', key, e.target.checked)}
-                  className="sr-only peer"
-                />
-                <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-600"></div>
-              </label>
+            <div>
+              <label className="block text-[10px] font-bold text-slate-400 uppercase mb-2">Confidence Cutoff (Temperature)</label>
+              <input
+                type="number"
+                disabled
+                value={0.7}
+                className="input-field disabled:opacity-50 text-xs font-mono font-bold"
+              />
             </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Appearance Settings */}
-      <div className="card p-6">
-        <div className="flex items-center space-x-3 mb-6">
-          <Palette className="w-6 h-6 text-primary-600" />
-          <h2 className="text-xl font-semibold text-gray-900">Appearance</h2>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Theme
-            </label>
-            <select
-              value={settings.appearance.theme}
-              onChange={(e) => handleSettingChange('appearance', 'theme', e.target.value)}
-              className="input-field"
-            >
-              <option value="light">Light</option>
-              <option value="dark">Dark</option>
-              <option value="auto">Auto</option>
-            </select>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Language
-            </label>
-            <select
-              value={settings.appearance.language}
-              onChange={(e) => handleSettingChange('appearance', 'language', e.target.value)}
-              className="input-field"
-            >
-              <option value="en">English</option>
-              <option value="es">Spanish</option>
-              <option value="fr">French</option>
-              <option value="de">German</option>
-            </select>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Timezone
-            </label>
-            <select
-              value={settings.appearance.timezone}
-              onChange={(e) => handleSettingChange('appearance', 'timezone', e.target.value)}
-              className="input-field"
-            >
-              <option value="UTC">UTC</option>
-              <option value="EST">EST</option>
-              <option value="PST">PST</option>
-              <option value="GMT">GMT</option>
-            </select>
           </div>
         </div>
-      </div>
 
-      {/* System Information */}
-      <div className="card p-6">
-        <div className="flex items-center space-x-3 mb-6">
-          <Database className="w-6 h-6 text-primary-600" />
-          <h2 className="text-xl font-semibold text-gray-900">System Information</h2>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="bg-gray-50 rounded-xl p-4">
-            <h3 className="font-semibold text-gray-900 mb-2">Backend API</h3>
-            <p className="text-sm text-gray-600">http://localhost:8080</p>
-            <p className="text-xs text-green-600 mt-1">✓ Connected</p>
+        {/* Database Config */}
+        <div className="card space-y-5">
+          <div className="flex items-center gap-2.5 border-b border-slate-900/60 pb-3.5">
+            <Database className="w-5 h-5 text-emerald-400" />
+            <h3 className="text-sm font-black text-slate-200 uppercase tracking-wider">Relational Database Core</h3>
           </div>
 
-          <div className="bg-gray-50 rounded-xl p-4">
-            <h3 className="font-semibold text-gray-900 mb-2">AI Engine</h3>
-            <p className="text-sm text-gray-600">SmartSupport AI v2.1</p>
-            <p className="text-xs text-green-600 mt-1">✓ Active</p>
+          <div className="space-y-4">
+            <div>
+              <label className="block text-[10px] font-bold text-slate-400 uppercase mb-2">Active Connection URL (Neon Pooler)</label>
+              <input
+                type="text"
+                disabled
+                value="postgresql://neondb_owner:***@ep-aged-grass-aon46x7o-pooler.c-2.ap-southeast-1.aws.neon.tech/neondb"
+                className="input-field disabled:opacity-60 text-xs font-mono text-slate-400"
+              />
+            </div>
+            <div className="flex items-center justify-between py-2">
+              <div>
+                <h4 className="text-xs font-bold text-slate-200">Force SSL Authentication</h4>
+                <p className="text-[10px] text-slate-500 font-semibold mt-0.5">Enforces channel_binding=require and encrypted client sockets.</p>
+              </div>
+              <button 
+                onClick={() => setDbSSL(!dbSSL)}
+                className="text-primary-400 hover:text-primary-300 transition-colors"
+              >
+                {dbSSL ? <ToggleRight className="w-9 h-9" /> : <ToggleLeft className="w-9 h-9" />}
+              </button>
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* Action Buttons */}
-      <div className="flex flex-col sm:flex-row gap-4">
+        {/* Dev tools */}
+        <div className="card space-y-5">
+          <div className="flex items-center gap-2.5 border-b border-slate-900/60 pb-3.5">
+            <ShieldCheck className="w-5 h-5 text-blue-400" />
+            <h3 className="text-sm font-black text-slate-200 uppercase tracking-wider">Console Security Parameter</h3>
+          </div>
+
+          <div className="space-y-4">
+            <div className="flex items-center justify-between py-1">
+              <div>
+                <h4 className="text-xs font-bold text-slate-200">Local Sandbox (Demo Offline Mode)</h4>
+                <p className="text-[10px] text-slate-500 font-semibold mt-0.5">Disables SQL transaction routing; mock datasets inside localStorage instead.</p>
+              </div>
+              <button 
+                onClick={() => setDemoMode(!demoMode)}
+                className="text-slate-500 hover:text-slate-350 transition-colors"
+              >
+                {demoMode ? <ToggleRight className="w-9 h-9 text-primary-400" /> : <ToggleLeft className="w-9 h-9" />}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Save button */}
         <button
           onClick={handleSave}
-          disabled={saving}
-          className="btn-primary flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="btn-primary flex items-center justify-center gap-2 py-3.5 text-xs font-black uppercase tracking-wider w-full"
         >
-          {saving ? (
-            <>
-              <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-              <span>Saving...</span>
-            </>
-          ) : (
-            <>
-              <Save className="w-5 h-5" />
-              <span>Save Changes</span>
-            </>
-          )}
-        </button>
-
-        <button
-          onClick={handleReset}
-          className="btn-secondary flex items-center justify-center space-x-2"
-        >
-          <RefreshCw className="w-5 h-5" />
-          <span>Reset to Defaults</span>
+          <Sparkles className="w-4 h-4" />
+          <span>Commit Configurations</span>
         </button>
       </div>
     </div>
   );
-};
-
-export default Settings;
+}

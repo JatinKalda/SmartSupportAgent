@@ -33,8 +33,13 @@ const TicketCard = ({ ticket, onClick }) => {
             <User className="w-5 h-5 text-white" />
           </div>
           <div>
-            <h3 className="font-semibold text-gray-900">{ticket.customerName}</h3>
-            <p className="text-sm text-gray-500">Ticket #{ticket.id}</p>
+            <div className="flex items-center gap-2">
+              <h3 className="font-semibold text-slate-200">{ticket.customerName}</h3>
+              <span title={`Sentiment: ${ticket.sentiment || 'Neutral'}`} className="text-xs">
+                {ticket.sentiment === 'Frustrated' ? '😡' : ticket.sentiment === 'Satisfied' ? '😊' : '😐'}
+              </span>
+            </div>
+            <p className="text-sm text-slate-500">Ticket #{ticket.id}</p>
           </div>
         </div>
         <StatusBadge status={ticket.status || 'OPEN'} />

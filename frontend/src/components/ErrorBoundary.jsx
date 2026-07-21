@@ -17,17 +17,15 @@ class ErrorBoundary extends Component {
   }
 
   static getDerivedStateFromError(error) {
-    return { hasError: true };
+    return { hasError: true, error };
   }
 
   componentDidCatch(error, errorInfo) {
     // Log error details
     console.error('Error caught by boundary:', error, errorInfo);
     
-    this.setState({
-      error,
-      errorInfo,
-    });
+    // Only set errorInfo here, as the error is set in getDerivedStateFromError
+    this.setState({ errorInfo });
   }
 
   handleReset = () => {

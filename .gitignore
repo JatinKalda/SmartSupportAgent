@@ -32,12 +32,26 @@ build/
 ### VS Code ###
 .vscode/
 
+# Node
 node_modules/
+dist/
+
+# All environment files (NEVER commit real secrets)
 .env
 .env.local
 .env.*.local
+.env.production
+**/.env
+**/.env.local
+**/.env.production
 
 # Build logs
+*.log
 mvn-*.txt
 mvnw-build.log
 wrapper-output.txt
+/.metadata/
+
+# OS artifacts
+.DS_Store
+Thumbs.db

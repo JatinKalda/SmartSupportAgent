@@ -1,201 +1,73 @@
 import axios from 'axios';
 import toast from 'react-hot-toast';
 
-/**
- * API Configuration
- * Configures axios instance with base URL and interceptors
- * for proper request/response handling and error management
- */
-
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '';
-
-// Create axios instance with base configuration
 const api = axios.create({
-  baseURL: API_BASE_URL,
+  baseURL: import.meta.env.VITE_API_BASE_URL || '',
   timeout: 30000,
-  headers: {
-    'Content-Type': 'application/json',
-    'Accept': 'application/json',
-  },
+  headers: { 'Content-Type': 'application/json' },
 });
 
-/**
- * Request Interceptor
- * Adds authorization headers and request logging
- */
+// ─── Request interceptor: attach JWT ──────────────────────────────────────────
 api.interceptors.request.use(
   (config) => {
-    // Add auth token from localStorage if available
     const token = localStorage.getItem('authToken');
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
-    
-    // Log request in development
-    if (import.meta.env.DEV) {
-      console.log('API Request:', {
-        method: config.method.toUpperCase(),
-        url: config.url,
-        data: config.data,
-      });
-    }
-    
+    if (token) config.headers.Authorization = `Bearer ${token}`;
     return config;
   },
-  (error) => {
-    console.error('Request Error:', error);
-    return Promise.reject(error);
-  }
+  (error) => Promise.reject(error)
 );
 
-/**
- * Response Interceptor
- * Handles responses and errors with proper messaging
- */
+// ─── Response interceptor: handle errors ──────────────────────────────────────
 api.interceptors.response.use(
-  (response) => {
-    // Log response in development
-    if (import.meta.env.DEV) {
-      console.log('API Response:', {
-        status: response.status,
-        data: response.data,
-      });
-    }
-    return response;
-  },
+  (response) => response,
   (error) => {
-    let errorMessage = 'An error occurred';
+    const status = error.response?.status;
+    const message =
+      error.response?.data?.message ||
+      error.response?.data?.error ||
+      (error.request ? 'No response from server. Check your connection.' : error.message) ||
+      'An unexpected error occurred.';
 
-    if (error.response) {
-      // Server responded with error status
-      const status = error.response.status;
-      const data = error.response.data;
-
-      switch (status) {
-        case 400:
-          errorMessage = data.message || 'Invalid request. Please check your input.';
-          break;
-        case 401:
-          errorMessage = 'Unauthorized. Please login again.';
-          localStorage.removeItem('authToken');
-          window.location.href = '/login';
-          break;
-        case 403:
-          errorMessage = 'Forbidden. You do not have permission to access this resource.';
-          break;
-        case 404:
-          errorMessage = 'Resource not found.';
-          break;
-        case 500:
-          errorMessage = 'Server error. Please try again later.';
-          break;
-        default:
-          errorMessage = data.message || `Error: ${status}`;
+    if (status === 401) {
+      localStorage.removeItem('authToken');
+      localStorage.removeItem('authUser');
+      if (!window.location.hash.includes('/login')) {
+        window.location.href = '/#/login';
       }
-
-      console.error('API Error Response:', {
-        status,
-        message: errorMessage,
-        data,
-      });
-    } else if (error.request) {
-      errorMessage = 'No response from server. Please check your connection.';
-      console.error('API Error Request:', error.request);
-    } else {
-      errorMessage = error.message || 'Request setup error';
-      console.error('API Error:', error.message);
+    } else if (!error.config?.silent) {
+      toast.error(message);
     }
 
-    // Don't show toast for certain errors (handled by caller)
-    if (!error.config?.skipErrorToast) {
-      toast.error(errorMessage);
-    }
-
-    return Promise.reject({
-      message: errorMessage,
-      status: error.response?.status,
-      data: error.response?.data,
-      originalError: error,
-    });
+    return Promise.reject({ message, status, data: error.response?.data });
   }
 );
 
-/**
- * Ticket API Service
- * All ticket-related API endpoints
- * Base URL: {API_BASE_URL}/api/ticket
- */
-/**
- * Ticket API Service
- * All ticket-related API endpoints
- */
+// ─── Auth API ─────────────────────────────────────────────────────────────────
+export const authAPI = {
+  signup:         (data) => api.post('/api/auth/signup', data),
+  login:          (data) => api.post('/api/auth/login', data),
+  verifyOtp:      (data) => api.post('/api/auth/verify-otp', data),
+  resendOtp:      (data) => api.post('/api/auth/resend-otp', data),
+  googleLogin:    (data) => api.post('/api/auth/google', data),
+  me:             ()     => api.get('/api/auth/me'),
+  forgotPassword: (data) => api.post('/api/auth/forgot-password', data),
+  resetPassword:  (data) => api.post('/api/auth/reset-password', data),
+};
+
+// ─── Ticket API ───────────────────────────────────────────────────────────────
 export const ticketAPI = {
-  /**
-   * Get all tickets
-   * @returns {Promise} Array of tickets
-   */
-  getAllTickets: () => api.get('/api/tickets'),
+  health:       ()           => api.get('/api/ticket/health'),
+  getAll:       (search)     => api.get('/api/tickets', { params: search ? { search } : undefined }),
+  getById:      (id)         => api.get(`/api/ticket/${id}`),
+  create:       (data)       => api.post('/api/ticket', data),
+  update:       (id, data)   => api.put(`/api/ticket/${id}`, data),
+  remove:       (id)         => api.delete(`/api/ticket/${id}`),
+  updateStatus: (id, status) => api.put(`/api/ticket/${id}`, { status }),
+};
 
-  /**
-   * Get ticket by ID
-   * @param {number} id - Ticket ID
-   * @returns {Promise} Ticket object
-   */
-  getTicketById: (id) => api.get(`/api/ticket/${id}`),
-
-  /**
-   * Create new ticket
-   * @param {Object} ticketData - Ticket data object
-   * @returns {Promise} Created ticket object
-   */
-  createTicket: (ticketData) => 
-    api.post('/api/ticket', ticketData, {
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    }),
-
-  /**
-   * Update ticket
-   * @param {number} id - Ticket ID
-   * @param {Object} ticketData - Updated ticket data
-   * @returns {Promise} Updated ticket object
-   */
-  updateTicket: (id, ticketData) =>
-    api.put(`/api/ticket/${id}`, ticketData, {
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    }),
-
-  /**
-   * Delete ticket
-   * @param {number} id - Ticket ID
-   * @returns {Promise} Deletion confirmation
-   */
-  deleteTicket: (id) => api.delete(`/api/ticket/${id}`),
-
-  /**
-   * Update ticket status
-   * @param {number} id - Ticket ID
-   * @param {string} status - New status (OPEN, IN_PROGRESS, RESOLVED)
-   * @returns {Promise} Updated ticket
-   */
-  updateTicketStatus: (id, status) =>
-    api.put(`/api/ticket/${id}`, { status }, {
-      skipErrorToast: false,
-    }),
-
-  /**
-   * Search tickets
-   * @param {string} query - Search query
-   * @returns {Promise} Filtered tickets
-   */
-  searchTickets: (query) =>
-    api.get('/api/tickets', {
-      params: { search: query },
-      skipErrorToast: true,
-    }),
+export const userAPI = {
+  getAll: () => api.get('/api/users'),
+  update: (id, data) => api.put(`/api/users/${id}`, data),
 };
 
 export default api;

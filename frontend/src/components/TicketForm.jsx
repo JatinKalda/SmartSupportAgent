@@ -1,139 +1,155 @@
-import { useState } from 'react';
-import { User, MessageSquare, Send } from 'lucide-react';
+import React, { useState } from 'react';
+import { User, MessageSquare, Send, Sparkles, AlertCircle, Cpu, Loader2 } from 'lucide-react';
 import { ticketAPI } from '../services/api';
 import toast from 'react-hot-toast';
 
-const TicketForm = ({ onSuccess }) => {
-  const [formData, setFormData] = useState({
-    customerName: '',
-    issue: '',
-  });
+export default function TicketForm({ onSuccess }) {
+  const [form, setForm] = useState({ customerName: '', issue: '' });
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: value,
-    }));
+    setForm((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const getLivePreview = () => {
+    const text = form.issue.toLowerCase();
+    if (!text.trim()) return null;
+
+    let category = 'General Support';
+    let priority = 'Low';
+    
+    if (text.includes('payment') || text.includes('refund') || text.includes('charge') || text.includes('bill')) {
+      category = 'Payment Issue';
+      priority = 'High';
+    } else if (text.includes('delivery') || text.includes('shipping') || text.includes('tracking') || text.includes('order')) {
+      category = 'Delivery Issue';
+      priority = 'Medium';
+    } else if (text.includes('login') || text.includes('account') || text.includes('password') || text.includes('signin') || text.includes('access')) {
+      category = 'Account Issue';
+      priority = 'Medium';
+    } else if (text.includes('bug') || text.includes('error') || text.includes('crash') || text.includes('broken')) {
+      category = 'Technical Issue';
+      priority = 'High';
+    }
+
+    return { category, priority };
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
-    if (!formData.customerName.trim() || !formData.issue.trim()) {
-      toast.error('Please fill in all fields');
+    if (!form.customerName.trim() || !form.issue.trim()) {
+      toast.error('All fields are required.');
       return;
     }
 
     setIsSubmitting(true);
-
     try {
-      const response = await ticketAPI.createTicket(formData);
-      toast.success('Ticket created successfully!');
-
-      // Reset form
-      setFormData({
-        customerName: '',
-        issue: '',
+      const { data } = await ticketAPI.create({
+        customerName: form.customerName,
+        issue: form.issue,
       });
-
-      // Call success callback if provided
-      if (onSuccess) {
-        onSuccess(response.data);
-      }
-    } catch (error) {
-      console.error('Error creating ticket:', error);
-      toast.error('Failed to create ticket. Please try again.');
+      toast.success('Ticket registered on live ledger.');
+      setForm({ customerName: '', issue: '' });
+      if (onSuccess) onSuccess(data);
+    } catch (err) {
+      console.error(err);
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  return (
-    <div className="card p-8">
-      <div className="mb-6">
-        <h2 className="text-2xl font-bold text-gray-900 mb-2">Create New Ticket</h2>
-        <p className="text-gray-600">
-          Submit a customer support ticket. Our AI will automatically categorize and prioritize it.
-        </p>
-      </div>
+  const preview = getLivePreview();
 
-      <form onSubmit={handleSubmit} className="space-y-6">
+  return (
+    <div className="card space-y-6">
+      <form onSubmit={handleSubmit} className="space-y-5">
         {/* Customer Name */}
         <div>
-          <label htmlFor="customerName" className="block text-sm font-medium text-gray-700 mb-2">
-            Customer Name
+          <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">
+            Customer Identifier (Name)
           </label>
           <div className="relative">
-            <User className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+            <User className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-600 w-4.5 h-4.5" />
             <input
               type="text"
-              id="customerName"
               name="customerName"
-              value={formData.customerName}
+              value={form.customerName}
               onChange={handleChange}
-              className="input-field pl-10"
-              placeholder="Enter customer name"
               required
+              placeholder="e.g. David Miller"
+              className="input-field pl-11"
             />
           </div>
         </div>
 
-        {/* Issue Description */}
+        {/* Issue Text */}
         <div>
-          <label htmlFor="issue" className="block text-sm font-medium text-gray-700 mb-2">
-            Issue Description
+          <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">
+            Detailed Issue Log
           </label>
           <div className="relative">
-            <MessageSquare className="absolute left-3 top-3 text-gray-400 w-5 h-5" />
+            <MessageSquare className="absolute left-4 top-4 text-slate-600 w-4.5 h-4.5" />
             <textarea
-              id="issue"
               name="issue"
-              value={formData.issue}
+              value={form.issue}
               onChange={handleChange}
-              rows={4}
-              className="input-field pl-10 resize-none"
-              placeholder="Describe the customer's issue in detail..."
               required
+              rows={5}
+              placeholder="Input customer issue transcript..."
+              className="input-field pl-11 pt-3.5 resize-none"
             />
           </div>
         </div>
 
-        {/* Submit Button */}
+        {/* Live Router Preview */}
+        {preview && (
+          <div className="p-4 bg-slate-950/50 border border-slate-900 rounded-2xl flex flex-wrap gap-4 items-center justify-between animate-fade-in">
+            <div className="flex items-center gap-2">
+              <Cpu className="w-4 h-4 text-primary-400" />
+              <span className="text-[10px] font-extrabold text-slate-500 uppercase tracking-widest">Live Pre-routing:</span>
+            </div>
+            <div className="flex items-center gap-2.5">
+              <span className="text-xs font-bold text-slate-350 bg-slate-900 px-2.5 py-1 rounded-xl border border-slate-800">
+                {preview.category}
+              </span>
+              <span className={`badge ${
+                preview.priority === 'High' ? 'badge-high' :
+                preview.priority === 'Medium' ? 'badge-medium' : 'badge-low'
+              }`}>
+                {preview.priority} Priority
+              </span>
+            </div>
+          </div>
+        )}
+
+        {/* Submit button */}
         <button
           type="submit"
           disabled={isSubmitting}
-          className="btn-primary w-full flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="btn-primary w-full flex items-center justify-center gap-2 py-3.5 text-xs font-extrabold uppercase tracking-wider disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {isSubmitting ? (
             <>
-              <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-              <span>Creating Ticket...</span>
+              <Loader2 className="w-4 h-4 animate-spin" />
+              <span>Analyzing & Writing Response...</span>
             </>
           ) : (
             <>
-              <Send className="w-5 h-5" />
-              <span>Create Ticket</span>
+              <Send className="w-4 h-4" />
+              <span>Log Ticket & Call Gemini</span>
             </>
           )}
         </button>
       </form>
 
-      {/* AI Features Info */}
-      <div className="mt-6 p-4 bg-primary-50 rounded-xl border border-primary-100">
-        <div className="flex items-center space-x-2 mb-2">
-          <div className="w-6 h-6 bg-primary-600 rounded-full flex items-center justify-center">
-            <span className="text-white text-xs font-bold">AI</span>
-          </div>
-          <span className="font-semibold text-primary-700">AI-Powered Processing</span>
-        </div>
-        <p className="text-sm text-primary-600">
-          Our AI will automatically categorize the ticket, set priority, and generate an initial response.
+      {/* Info footer */}
+      <div className="flex items-start gap-3 p-4 bg-primary-500/5 border border-primary-500/10 rounded-2xl">
+        <Sparkles className="w-5 h-5 text-primary-400 shrink-0 mt-0.5" />
+        <p className="text-[11px] text-slate-450 leading-relaxed">
+          <strong className="text-slate-300">Operational AI Engine:</strong> Submitting this ledger item immediately routes the description to Gemini 2.0 Flash to auto-classify category, determine SLA priority, and draft an empathetic response in real-time.
         </p>
       </div>
     </div>
   );
-};
-
-export default TicketForm;
+}
