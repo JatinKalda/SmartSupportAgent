@@ -20,7 +20,11 @@ app.use(cors({
     if (/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) {
       return callback(null, true);
     }
-    // Allow configured frontend URL
+    // Allow any Render.com deployment URL
+    if (/^https:\/\/[\w-]+\.onrender\.com$/.test(origin)) {
+      return callback(null, true);
+    }
+    // Allow configured frontend URL (set via env var)
     if (process.env.FRONTEND_URL && origin === process.env.FRONTEND_URL) {
       return callback(null, true);
     }
@@ -32,6 +36,7 @@ app.use(cors({
   exposedHeaders: ['Authorization'],
   maxAge: 3600,
 }));
+
 
 // ─── Body Parsing ──────────────────────────────────────────────────────────────
 app.use(express.json({ limit: '5mb' }));
