@@ -10,6 +10,9 @@ const transporter = nodemailer.createTransport(
           user: process.env.GMAIL_USER,
           pass: process.env.GMAIL_PASS.replace(/\s+/g, ''),
         },
+        connectionTimeout: 5000,
+        greetingTimeout: 5000,
+        socketTimeout: 5000,
       }
     : {
         host: 'smtp.ethereal.email',
@@ -18,6 +21,9 @@ const transporter = nodemailer.createTransport(
           user: 'justina.kihn0@ethereal.email',
           pass: 'qmfDRYh2jUp29PwBVv',
         },
+        connectionTimeout: 5000,
+        greetingTimeout: 5000,
+        socketTimeout: 5000,
       }
 );
 
