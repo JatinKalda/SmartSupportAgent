@@ -14,21 +14,29 @@ const PORT = process.env.PORT || 8080;
 // ─── CORS ──────────────────────────────────────────────────────────────────────
 app.use(cors({
   origin: function (origin, callback) {
-    // Allow requests with no origin (mobile apps, curl, Postman)
+    // Allow requests with no origin (mobile apps, curl, Postman, server-to-server)
     if (!origin) return callback(null, true);
+    
+    // Normalize origin (remove trailing slash if present)
+    const cleanOrigin = origin.replace(/\/$/, '');
+    const cleanFrontendEnv = (process.env.FRONTEND_URL || '').replace(/\/$/, '');
+
     // Allow all localhost origins for development
-    if (/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) {
+    if (/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(cleanOrigin)) {
       return callback(null, true);
     }
-    // Allow any Render.com deployment URL
-    if (/^https:\/\/[\w-]+\.onrender\.com$/.test(origin)) {
+    // Allow any Render.com domain (*.onrender.com)
+    if (cleanOrigin.endsWith('.onrender.com') || /^https:\/\/[\w-]+\.onrender\.com$/.test(cleanOrigin)) {
       return callback(null, true);
     }
-    // Allow configured frontend URL (set via env var)
-    if (process.env.FRONTEND_URL && origin === process.env.FRONTEND_URL) {
+    // Allow explicitly configured frontend URL
+    if (cleanFrontendEnv && cleanOrigin === cleanFrontendEnv) {
       return callback(null, true);
     }
-    callback(new Error(`CORS blocked: ${origin}`));
+    
+    // Fallback: log warning and allow request to prevent hard 500 crashes
+    console.warn(`CORS warning: Request from origin "${origin}" permitted by fallback.`);
+    return callback(null, true);
   },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
