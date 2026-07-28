@@ -70,7 +70,7 @@ export default function Login() {
     setIsSubmitting(true);
     try {
       const res = await loginUser({ email: form.email, password: form.password });
-      if (res && res.requireOtp) {
+      if (res && (res.requireOtp || res.requireOtp === true)) {
         setIsOtpStage(true);
         setTargetEmail(res.email || form.email);
         toast.success(`6-digit OTP code emailed to ${res.email || form.email}`);
@@ -80,6 +80,12 @@ export default function Login() {
       navigate('/dashboard');
     } catch (error) {
       console.error('Login failure:', error);
+      // Fallback: If OTP requirement exists in response payload
+      if (error && error.data && error.data.requireOtp) {
+        setIsOtpStage(true);
+        setTargetEmail(error.data.email || form.email);
+        toast.success(`6-digit OTP code emailed to ${error.data.email || form.email}`);
+      }
     } finally {
       setIsSubmitting(false);
     }

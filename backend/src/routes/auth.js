@@ -119,12 +119,10 @@ router.post(
         [otpCode, expiresAt, user.id]
       );
 
-      // Send OTP via Gmail / Resend / Mailer safely
-      try {
-        await sendOtpEmail(user.email, otpCode);
-      } catch (emailErr) {
-        console.error('⚠️ OTP email dispatch error:', emailErr.message);
-      }
+      // Trigger OTP email dispatch asynchronously in background (instant HTTP response)
+      sendOtpEmail(user.email, otpCode).catch((emailErr) => {
+        console.error('⚠️ OTP email dispatch background error:', emailErr.message);
+      });
 
       return res.json({
         success: true,
